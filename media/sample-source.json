@@ -1,0 +1,21 @@
+{
+  "title": "Tears of Steel (demo)",
+  "note": "Open-licensed sample film (CC BY 3.0, Blender Foundation). Shows the source format.",
+  "episodes": [
+    {
+      "id": "demo-1",
+      "title": "Episode 1 · Tears of Steel",
+      "hls": "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel-multi-lang.ism/.m3u8",
+      "poster": "",
+      "subtitles": [
+        {"lang": "ar", "label": "العربية", "src": "media/ar.vtt", "default": true},
+        {"lang": "en", "label": "English", "src": "media/en.vtt"}
+      ],
+      "audio": {"en": "English (original)", "it": "Italiano (dub test)"},
+      "downloads": [
+        {"label": "Subtitles (Arabic, .vtt)", "url": "media/ar.vtt"},
+        {"label": "Subtitles (English, .vtt)", "url": "media/en.vtt"}
+      ]
+    }
+  ]
+}
