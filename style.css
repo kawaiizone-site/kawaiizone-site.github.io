@@ -115,3 +115,5 @@ body.light .ch,body.light .inbox,body.light .si,body.light .adv input,body.light
 .body>div{min-width:0}.sheet{overflow-x:hidden}
 .wmreg{display:flex;gap:6px;margin-bottom:10px}.wmreg .mini{margin:0}.mini.on{background:var(--ac);color:#1c1210}
 .ccsel{background:#ffffff12;border:1px solid #ffffff22;color:inherit;border-radius:99px;padding:8px 14px;font:inherit;font-size:13px}.ccsel option{color:#222}body.light .ccsel{color:#2a1a14;background:#00000008}
+
+.epl{display:block;margin:0 0 10px;font-size:13px;color:#d9b9a8}.epl select{margin-left:8px;background:#2a1a14;color:inherit;border:1px solid #5a3a2c;border-radius:8px;padding:6px}.dls{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
