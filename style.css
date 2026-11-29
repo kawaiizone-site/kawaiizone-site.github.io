@@ -114,3 +114,4 @@ body.light .ch,body.light .inbox,body.light .si,body.light .adv input,body.light
 @media(max-width:700px){.recs .card{flex-basis:110px;height:165px}.chars{grid-template-columns:repeat(2,1fr)}}
 .body>div{min-width:0}.sheet{overflow-x:hidden}
 .wmreg{display:flex;gap:6px;margin-bottom:10px}.wmreg .mini{margin:0}.mini.on{background:var(--ac);color:#1c1210}
+.ccsel{background:#ffffff12;border:1px solid #ffffff22;color:inherit;border-radius:99px;padding:8px 14px;font:inherit;font-size:13px}.ccsel option{color:#222}body.light .ccsel{color:#2a1a14;background:#00000008}
