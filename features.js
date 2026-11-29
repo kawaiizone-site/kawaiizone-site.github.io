@@ -30,13 +30,13 @@ function toast(s){let t=document.getElementById('toast');if(!t){t=document.creat
 const DQ=`query($id:Int){Media(id:$id){nextAiringEpisode{episode airingAt} characters(perPage:12,sort:[ROLE,RELEVANCE]){edges{role node{name{full} image{medium}} ja:voiceActors(language:JAPANESE){name{full} image{medium}} en:voiceActors(language:ENGLISH){name{full}}}} recommendations(perPage:12,sort:RATING_DESC){nodes{mediaRecommendation{${FA}}}}}}`;
 const _open=open;open=function(id){_open(id);enh(id)};
 async function enh(id){const m=byId[id];const host=document.querySelector('#detail .body>div');if(!m||!host)return;
- const x=document.createElement('div');x.id='xtra';x.innerHTML=actions(m)+'<div id="xnext"></div><div id="xchars"></div><div id="xrecs"></div><div id="xcom"></div>';host.appendChild(x);
+ const x=document.createElement('div');x.id='xtra';x.innerHTML=actions(m)+'<div id="xwm"></div><div id="xnext"></div><div id="xchars"></div><div id="xrecs"></div><div id="xcom"></div>';host.appendChild(x);
  try{const d=(await GQL(DQ,{id:+id})).Media;if(document.getElementById('xtra')!==x)return;
   const n=d.nextAiringEpisode;if(n){const dt=new Date(n.airingAt*1000);x.querySelector('#xnext').innerHTML=`<div class="where"><h4>${tr('Next episode','الحلقة القادمة')}</h4><p class="syn">${tr('Episode','الحلقة')} ${n.episode} · ${esc(dt.toLocaleString(S.lang==='ar'?'ar':'en',{dateStyle:'medium',timeStyle:'short'}))} <a class="mini" href="${icsUrl(m,n)}" download="${esc(title(m)).replace(/[^\w]+/g,'-')}-ep${n.episode}.ics">＋ ${tr('Add to calendar','أضف للتقويم')}</a></p></div>`}
   const ch=d.characters.edges.filter(c=>c.node);if(ch.length)x.querySelector('#xchars').innerHTML=`<div class="where"><h4>${tr('Characters & voice actors','الشخصيات والممثلون الصوتيون')}</h4><div class="chars">${ch.map(c=>{const v=c.ja[0],e=c.en[0];return `<div class="ch"><img src="${esc(c.node.image.medium)}" alt="" loading="lazy"><b>${esc(c.node.name.full)}</b><small>${esc(c.role)}</small>${v?`<span class="va"><img src="${esc(v.image.medium)}" alt="" loading="lazy">${esc(v.name.full)}<small>JA</small></span>`:''}${e?`<span class="va2">${esc(e.name.full)} <small>EN</small></span>`:''}</div>`}).join('')}</div></div>`;
   const rec=d.recommendations.nodes.map(r=>r.mediaRecommendation).filter(r=>r&&!r.isAdult);if(rec.length)x.querySelector('#xrecs').innerHTML=`<div class="where"><h4>${tr('Similar & recommended','مشابه ومقترح')}</h4><div class="rail recs">${rec.map(card).join('')}</div></div>`;
  }catch(e){}
- comments(m,x.querySelector('#xcom'))}
+ wm(m,x.querySelector('#xwm'));comments(m,x.querySelector('#xcom'))}
 function icsUrl(m,n){const z=s=>new Date(s*1000).toISOString().replace(/[-:]|\.\d+/g,'');const t=(title(m)+' episode '+n.episode).replace(/[,;\n]/g,' ');
  return 'data:text/calendar;charset=utf-8,'+encodeURIComponent(`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//KawaiiZone//EN\r\nBEGIN:VEVENT\r\nUID:kz-${m.id}-${n.episode}@kawaiizone\r\nDTSTAMP:${z(Date.now()/1000)}\r\nDTSTART:${z(n.airingAt)}\r\nDTEND:${z(n.airingAt+1800)}\r\nSUMMARY:${t}\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n`)}
 /* ---- Arabic translation (MyMemory free API, machine translation) ---- */
@@ -100,3 +100,21 @@ const _nav=nav;nav=function(k){const M={list:()=>showList('watching'),search:sea
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 if(!defer)document.getElementById('inst').hidden=false;
 applySettings();
+
+/* ---- Watchmode: official where-to-watch by region (key is public in a static site; free plan, cached) ---- */
+const WMR=['US','GB','CA'];
+const wmReg=()=>{let r=localStorage.getItem('kzreg');if(!WMR.includes(r)){const l=(navigator.language||'').split('-')[1];r=WMR.includes((l||'').toUpperCase())?l.toUpperCase():'US'}return r};
+async function wmGet(m,reg){const ck='kzw'+m.id+reg;const c=jget(ck,null);if(c&&Date.now()-c.t<6048e5)return c.d;
+ if(typeof WM_KEY==='undefined'||!WM_KEY||WM_KEY.startsWith('YOUR_'))throw new Error('nokey');
+ const nm=m.title.english||m.title.romaji;const j=async u=>{const r=await fetch(u);if(r.status===429||r.status===402)throw new Error('limit');if(!r.ok)throw new Error('wm '+r.status);return r.json()};
+ let res=[];for(const q of [m.title.english,m.title.romaji].filter(Boolean)){res=(await j(`https://api.watchmode.com/v1/search/?apiKey=${WM_KEY}&search_field=name&search_value=${encodeURIComponent(q)}&types=${m.format==='MOVIE'?'movie':'tv'}`)).title_results||[];if(res.length)break}
+ const hit=res.find(r=>m.seasonYear&&Math.abs(r.year-m.seasonYear)<=1)||res[0];let d=[];
+ if(hit){const src=await j(`https://api.watchmode.com/v1/title/${hit.id}/sources/?apiKey=${WM_KEY}&regions=${reg}`);const seen={};d=src.filter(x=>x.web_url&&/^https?:/.test(x.web_url)).filter(x=>{const k=x.name+x.type;return seen[k]?false:seen[k]=1}).map(x=>({n:x.name,t:x.type,u:x.web_url,f:x.format,p:x.price}))}
+ jset(ck,{t:Date.now(),d});return d}
+async function wm(m,host){if(!host)return;const reg=wmReg();
+ host.innerHTML=`<div class="where"><h4>${tr('Official streaming by region','المشاهدة الرسمية حسب المنطقة')}</h4><div class="wmreg" data-wmid="${m.id}">${WMR.map(r=>`<button class="mini ${r===reg?'on':''}" data-wmr="${r}">${r}</button>`).join('')}</div><div class="links" id="wmout"><span class="none">${tr('Loading…','جارٍ التحميل…')}</span></div><p class="sub">${tr('Availability data by Watchmode. A subscription may be required. KawaiiZone hosts no video.','بيانات التوفر من Watchmode. قد يلزم اشتراك. الموقع لا يستضيف أي فيديو.')}</p></div>`;
+ const out=host.querySelector('#wmout');
+ try{const d=await wmGet(m,reg);if(!document.body.contains(out))return;const T2={sub:tr('Subscription','اشتراك'),free:tr('Free','مجاني'),rent:tr('Rent','إيجار'),buy:tr('Buy','شراء')};
+  out.innerHTML=d.length?d.slice(0,14).map(x=>`<a class="${x.t==='sub'||x.t==='free'?'':'alt'}" href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.n)} · ${T2[x.t]||esc(x.t)}</a>`).join(''):`<span class="none">${tr('Not listed in this region.','غير متوفر في هذه المنطقة.')}</span>`}
+ catch(e){if(document.body.contains(out))out.innerHTML=`<span class="none">${e.message==='limit'?tr('Watchmode daily/monthly limit reached. Use the AniList links above.','تم بلوغ حد Watchmode. استخدم روابط AniList أعلاه.'):tr('Regional data is unavailable right now.','بيانات المنطقة غير متاحة حالياً.')}</span>`}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-wmr]');if(!b)return;localStorage.setItem('kzreg',b.dataset.wmr);const m=byId[b.closest('[data-wmid]').dataset.wmid];wm(m,document.getElementById('xwm'))});
