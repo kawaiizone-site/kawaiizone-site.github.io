@@ -101,23 +101,6 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 if(!defer)document.getElementById('inst').hidden=false;
 applySettings();
 
-/* ---- Watchmode: official where-to-watch by region (key is public in a static site; free plan, cached) ---- */
-const WMR=['US','GB','CA'];
-const wmReg=()=>{let r=localStorage.getItem('kzreg');if(!WMR.includes(r)){const l=(navigator.language||'').split('-')[1];r=WMR.includes((l||'').toUpperCase())?l.toUpperCase():'US'}return r};
-async function wmGet(m,reg){const ck='kzw'+m.id+reg;const c=jget(ck,null);if(c&&Date.now()-c.t<6048e5)return c.d;
- if(typeof WM_KEY==='undefined'||!WM_KEY||WM_KEY.startsWith('YOUR_'))throw new Error('nokey');
- const nm=m.title.english||m.title.romaji;const j=async u=>{const r=await fetch(u);if(r.status===429||r.status===402)throw new Error('limit');if(!r.ok)throw new Error('wm '+r.status);return r.json()};
- let res=[];for(const q of [m.title.english,m.title.romaji].filter(Boolean)){res=(await j(`https://api.watchmode.com/v1/search/?apiKey=${WM_KEY}&search_field=name&search_value=${encodeURIComponent(q)}&types=${m.format==='MOVIE'?'movie':'tv'}`)).title_results||[];if(res.length)break}
- const hit=res.find(r=>m.seasonYear&&Math.abs(r.year-m.seasonYear)<=1)||res[0];let d=[];
- if(hit){const src=await j(`https://api.watchmode.com/v1/title/${hit.id}/sources/?apiKey=${WM_KEY}&regions=${reg}`);const seen={};d=src.filter(x=>x.web_url&&/^https?:/.test(x.web_url)).filter(x=>{const k=x.name+x.type;return seen[k]?false:seen[k]=1}).map(x=>({n:x.name,t:x.type,u:x.web_url,f:x.format,p:x.price}))}
- jset(ck,{t:Date.now(),d});return d}
-async function wm(m,host){if(!host)return;const reg=wmReg();
- host.innerHTML=`<div class="where"><h4>${tr('Official streaming by region','المشاهدة الرسمية حسب المنطقة')}</h4><div class="wmreg" data-wmid="${m.id}">${WMR.map(r=>`<button class="mini ${r===reg?'on':''}" data-wmr="${r}">${r}</button>`).join('')}</div><div class="links" id="wmout"><span class="none">${tr('Loading…','جارٍ التحميل…')}</span></div><p class="sub">${tr('Availability data by Watchmode. A subscription may be required. KawaiiZone hosts no video.','بيانات التوفر من Watchmode. قد يلزم اشتراك. الموقع لا يستضيف أي فيديو.')}</p></div>`;
- const out=host.querySelector('#wmout');
- try{const d=await wmGet(m,reg);if(!document.body.contains(out))return;const T2={sub:tr('Subscription','اشتراك'),free:tr('Free','مجاني'),rent:tr('Rent','إيجار'),buy:tr('Buy','شراء')};
-  out.innerHTML=d.length?d.slice(0,14).map(x=>`<a class="${x.t==='sub'||x.t==='free'?'':'alt'}" href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.n)} · ${T2[x.t]||esc(x.t)}</a>`).join(''):`<span class="none">${tr('Not listed in this region.','غير متوفر في هذه المنطقة.')}</span>`}
- catch(e){if(document.body.contains(out))out.innerHTML=`<span class="none">${e.message==='limit'?tr('Watchmode daily/monthly limit reached. Use the AniList links above.','تم بلوغ حد Watchmode. استخدم روابط AniList أعلاه.'):tr('Regional data is unavailable right now.','بيانات المنطقة غير متاحة حالياً.')}</span>`}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-wmr]');if(!b)return;localStorage.setItem('kzreg',b.dataset.wmr);const m=byId[b.closest('[data-wmid]').dataset.wmid];wm(m,document.getElementById('xwm'))});
 
 /* ---- RapidAPI "Streaming Availability" (Movie of the Night): official where-to-watch in 65 countries ---- */
 const RP_COUNTRIES=['ae','ar','at','au','az','be','bg','bo','br','ca','ch','cl','co','cr','cy','cz','de','dk','ec','ee','es','fi','fr','gb','gr','gt','hk','hn','hr','hu','id','ie','il','in','is','it','jp','kr','lt','md','mk','mx','my','nl','no','nz','pa','pe','ph','pl','pt','ro','rs','se','sg','si','sk','sv','th','tr','ua','us','ve','vn','za'];
@@ -136,5 +119,5 @@ async function rp(m,host){if(!host)return;const cc=rpCC();
  const out=host.querySelector('#wmout');
  try{const d=await rpGet(m,cc);if(!document.body.contains(out))return;const T2={subscription:tr('Subscription','اشتراك'),free:tr('Free','مجاني'),rent:tr('Rent','إيجار'),buy:tr('Buy','شراء'),addon:tr('Add-on','إضافة')};
   out.innerHTML=d.length?d.slice(0,16).map(x=>`<a class="${x.t==='subscription'||x.t==='free'?'':'alt'}" href="${esc(x.u)}" target="_blank" rel="noopener" title="${esc('Audio: '+(x.a.join(', ')||'-')+' | Subs: '+(x.s.join(', ')||'-'))}">${esc(x.n)} · ${T2[x.t]||esc(x.t)}${x.s.includes('ara')?' · AR':''}</a>`).join(''):`<span class="none">${tr('Not listed in this country.','غير متوفر في هذه الدولة.')}</span>`}
- catch(e){if(typeof wm==='function'&&typeof WM_KEY!=='undefined'&&e.message!=='x'){return wm(m,host)}if(document.body.contains(out))out.innerHTML=`<span class="none">${e.message==='limit'?tr('Monthly limit of the free plan reached. Use the AniList links above.','تم بلوغ الحد الشهري. استخدم روابط AniList أعلاه.'):tr('Country data is unavailable right now.','بيانات الدولة غير متاحة حالياً.')}</span>`}}
+ catch(e){if(document.body.contains(out))out.innerHTML=`<span class="none">${e.message==='limit'?tr('Monthly limit of the free plan reached. Use the AniList links above.','تم بلوغ الحد الشهري. استخدم روابط AniList أعلاه.'):tr('Country data is unavailable right now.','بيانات الدولة غير متاحة حالياً.')}</span>`}}
 document.addEventListener('change',e=>{const s=e.target.closest('[data-cc]');if(!s)return;localStorage.setItem('kzcc',s.value);if(curM)rp(curM,document.getElementById('xwm'))});
