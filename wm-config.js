@@ -1,2 +1,1 @@
-const WM_KEY='BDNfusq8NT8blufa3DAW2LGhIKyvONOzooCCe3TM';
 const RAPID_KEY='a7b2c1f80bmsh1293892990bf5a6p184e24jsn93992b53e4b6';
