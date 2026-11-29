@@ -1,17 +1,22 @@
 /* KawaiiZone test player: hls.js + quality / subtitle / audio selectors + live stats. Reads window.KZ_MEDIA. */
 (function(){
-const C=window.KZ_MEDIA,$=s=>document.querySelector(s);
+let C=window.KZ_MEDIA,$=s=>document.querySelector(s),SRC=null,EPI=0;
+async function loadSrc(){if(SRC)return SRC;const S=window.KZ_SOURCE||{};const h={};if(S.key)h[S.keyHeader||'Authorization']=(S.keyPrefix||'')+S.key;
+ try{const r=await fetch(S.url||'media/sample-source.json',{headers:h});if(!r.ok)throw 0;SRC=await r.json();SRC.custom=!!S.url}catch(e){SRC={title:'Source unavailable',note:'Could not load the connected source.',episodes:[],err:1}}return SRC}
 let hls,t0,stats;
 const el=(h)=>{const d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild};
-function mount(host){
-  destroy();
-  host.innerHTML=`<div class="pl"><div class="pv"><video id="kzv" playsinline controls crossorigin="anonymous" ${C.poster?`poster="${C.poster}"`:''}></video>
+async function mount(host){
+  destroy();const SR=await loadSrc();
+  if(!SR.episodes.length){host.innerHTML='<div class="pl"><p class="pn">'+SR.note+'</p></div>';return}
+  const ep=SR.episodes[EPI]||SR.episodes[0];C={title:ep.title,note:(SR.note||'')+(SR.custom?' · You are responsible for having the rights to this source.':''),hls:ep.hls,mp4:ep.mp4,poster:ep.poster||'',subtitles:ep.subtitles||[],audioLabels:ep.audio||{}};
+  host.innerHTML=`<div class="pl">${SR.episodes.length>1?'<label class="epl">Episode <select id="kzep">'+SR.episodes.map((e,i)=>`<option value="${i}" ${i===EPI?'selected':''}>${e.title}</option>`).join('')+'</select></label>':''}<div class="pv"><video id="kzv" playsinline controls crossorigin="anonymous" ${C.poster?`poster="${C.poster}"`:''}></video>
   <div class="spin" id="kzs"><i></i><span id="kzst">Loading…</span></div>
   <div class="stat" id="kzstat"></div></div>
   <div class="ctl"><label>Quality<select id="kzq"><option value="-1">Auto</option></select></label>
   <label>Subtitles<select id="kzsub"></select></label>
   <label>Audio / dub<select id="kza"></select></label></div>
-  <p class="pn">${C.note}</p></div>`;
+  ${(ep.downloads||[]).length?'<div class="dls">'+ep.downloads.map(d=>`<a class="mini" href="${d.url}" target="_blank" rel="noopener" download>⬇ ${d.label}</a>`).join('')+'</div>':''}<p class="pn">${C.note}</p></div>`;
+  const eps=$('#kzep');if(eps)eps.onchange=()=>{EPI=+eps.value;mount(host)};
   const v=$('#kzv');
   C.subtitles.forEach(s=>{const t=document.createElement('track');t.kind='subtitles';t.srclang=s.lang;t.label=s.label;t.src=s.src;v.appendChild(t)});
   const sub=$('#kzsub');sub.innerHTML='<option value="-1">Off</option>'+C.subtitles.map((s,i)=>`<option value="${i}">${s.label}</option>`).join('');
@@ -23,7 +28,8 @@ function mount(host){
   v.addEventListener('waiting',()=>{spin.hidden=false;st.textContent='Buffering…';stats.stalls++});
   v.addEventListener('playing',()=>{spin.hidden=true;if(stats.start==null)stats.start=Math.round(performance.now()-t0)});
   v.addEventListener('canplay',()=>{spin.hidden=true;if(stats.start==null)stats.start=Math.round(performance.now()-t0)});
-  if(window.Hls&&Hls.isSupported()){
+  if(!C.hls&&C.mp4){v.src=C.mp4;$('#kzq').disabled=true;$('#kza').disabled=true}
+  else if(window.Hls&&Hls.isSupported()){
     hls=new Hls({enableWorker:true,capLevelToPlayerSize:false,maxBufferLength:30});
     hls.loadSource(C.hls);hls.attachMedia(v);
     hls.on(Hls.Events.MANIFEST_PARSED,(e,d)=>{
