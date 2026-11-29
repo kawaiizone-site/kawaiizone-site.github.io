@@ -113,3 +113,4 @@ body.light .reset{border-color:#00000033;color:#2a1a14}body.light .sw button.on{
 body.light .ch,body.light .inbox,body.light .si,body.light .adv input,body.light .adv select{background:#00000008;color:#2a1a14}body.light .stars span,body.light .adv label{color:#6b4a3c}body.light #toast{background:#fffaf5;color:#2a1a14}
 @media(max-width:700px){.recs .card{flex-basis:110px;height:165px}.chars{grid-template-columns:repeat(2,1fr)}}
 .body>div{min-width:0}.sheet{overflow-x:hidden}
+.wmreg{display:flex;gap:6px;margin-bottom:10px}.wmreg .mini{margin:0}.mini.on{background:var(--ac);color:#1c1210}
