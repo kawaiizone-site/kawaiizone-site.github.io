@@ -4,13 +4,13 @@
 <meta name="description" content="Browse trending anime with real posters, ratings, trailers and legal places to watch.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css"></head><body>
-<nav class="nav" id="nav"><a class="logo" href="#">KawaiiZone</a>
-<a class="plink" href="#" id="plTest">Player test</a><form class="search" id="sf" autocomplete="off"><input id="q" type="search" placeholder="Search anime…" aria-label="Search anime"><button aria-label="Search">⌕</button></form></nav>
+<nav class="nav" id="nav"><button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button><a class="logo" href="#">KawaiiZone</a>
+<a class="plink" href="#" id="plTest" data-i18n="playerTest">Player test</a><form class="search" id="sf" autocomplete="off"><input id="q" type="search" placeholder="Search anime…" data-i18n-ph="search" aria-label="Search anime"><button aria-label="Search">⌕</button></form></nav>
 
 <header class="hero" id="hero">
- <div><p class="eyebrow">Trending this week</p><h1>Stories worth <i>staying up</i> for.</h1>
- <p class="lead">Real ratings, posters and trailers for thousands of anime. Pick one, watch the official trailer, then find where to stream it legally.</p>
- <button class="btn" id="heroBtn">Watch the trailer</button></div>
+ <div><p class="eyebrow" data-i18n="eyebrow">Trending this week</p><h1><span data-i18n="h1a">Stories worth</span> <i data-i18n="h1b">staying up</i> <span data-i18n="h1c">for.</span></h1>
+ <p class="lead" data-i18n="lead">Real ratings, posters and trailers for thousands of anime. Pick one, watch the official trailer, then find where to stream it legally.</p>
+ <button class="btn" id="heroBtn" data-i18n="trailer">Watch the trailer</button></div>
  <div class="stack" id="stack"></div>
 </header>
 
@@ -18,14 +18,17 @@
 <div class="chips" id="chips"></div>
 <section id="results" hidden><h2 id="rt">Results</h2><div class="grid" id="rg"></div></section>
 <section class="rows" id="rows">
- <h2>Trending now</h2><div class="rail" id="r-trend"></div>
- <h2>Most popular</h2><div class="rail" id="r-pop"></div>
- <h2>Top rated</h2><div class="rail" id="r-top"></div>
+ <h2 data-i18n="trending">Trending now</h2><div class="rail" id="r-trend"></div>
+ <h2 data-i18n="popular">Most popular</h2><div class="rail" id="r-pop"></div>
+ <h2 data-i18n="top">Top rated</h2><div class="rail" id="r-top"></div>
 </section>
 <p class="err" id="err" hidden></p>
 </main>
 <footer>Data from <a href="https://anilist.co" target="_blank" rel="noopener">AniList</a>. Trailers via YouTube. Streaming links lead to official services only. KawaiiZone does not host any video.</footer>
 
+<aside class="drawer" id="drawer" aria-hidden="true"><div class="dbg" data-dclose></div><div class="dp"><div class="dh"><span class="logo">KawaiiZone</span><button class="x2" data-dclose aria-label="Close menu">×</button></div>
+<ul><li><a href="#" data-nav="home" data-i18n="mHome">Home</a></li><li><a href="#" data-nav="cats" data-i18n="mCats">Categories</a></li><li><a href="#" data-nav="player" data-i18n="mPlayer">Player test</a></li><li><a href="#" data-nav="settings" data-i18n="mSet">Settings</a></li><li><a href="#" data-nav="about" data-i18n="mAbout">About</a></li></ul>
+<p class="df">AniList · YouTube</p></div></aside>
 <div class="modal" id="modal" hidden><div class="mbg" data-close></div><article class="sheet" role="dialog" aria-modal="true" aria-label="Anime details"><button class="x" data-close aria-label="Close">×</button><div id="detail"></div></article></div>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
 <script src="media-config.js"></script>
